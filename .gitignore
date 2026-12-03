@@ -1,0 +1,21 @@
+# Lingkungan & cache
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Data mentah (unduh sendiri dari Kaggle)
+data/raw/*.csv
+data/raw/*.zip
+
+# Keluaran yang bisa dibuat ulang
+preds/*.npy
+features/*.csv
+
+# File model besar
+*.pt
+*.bin
+*.pkl
+
+# Paper referensi (hak cipta, tidak di-push)
+docs/papers/*.pdf
+Paper/

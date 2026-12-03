@@ -1,0 +1,41 @@
+[project]
+name = "fp-data-mining"
+version = "0.1.0"
+requires-python = "==3.11.*"
+dependencies = [
+    "gensim>=4.4.0",
+    "imbalanced-learn>=0.14.2",
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "lightgbm>=4.7.0",
+    "lime>=0.2.0.1",
+    "matplotlib>=3.11.2",
+    "nltk>=3.10.4",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
+    "shap>=0.51.0",
+    "statsmodels>=0.15.0",
+    "streamlit>=1.68.0",
+    "wordcloud>=1.9.6",
+    "xgboost>=3.2.0",
+]
+
+# Torch versi CUDA untuk Windows/Linux; macOS memakai PyPI biasa.
+[tool.uv.sources]
+torch = { index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[dependency-groups]
+dl = [
+    "bertopic>=0.17.1",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.14.1",
+    "transformers>=5.25.1",
+]
