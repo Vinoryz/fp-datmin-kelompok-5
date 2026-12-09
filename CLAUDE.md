@@ -86,6 +86,15 @@ Priority if time runs short: S5 (mandatory) and at least one variant per scenari
 - Add packages with `uv add`, run with `uv run`. Commit `pyproject.toml` and `uv.lock`.
 - Heavy deep-learning deps (torch, transformers, bertopic) live in an optional dependency group `dl`, so members who only do classic ML don't need them.
 
+## Git
+- Main branch is `master`; it holds only finished, working work. Never commit scenario work directly to `master`.
+- Before making changes, create (or switch to) a branch for that piece of work, branched from an up-to-date `master`:
+  `s1`, `s2`, `s3`, `s4`, `s5` per scenario; `eda` for notebook 01 (EDA + topic modeling); `app` for Streamlit; `report` for report assets. Example: `git switch master && git pull && git switch -c s3`.
+- A scenario branch touches only its own files: `notebooks/s{N}_…ipynb`, `preds/s{N}_*`, `results/s{N}_*` (and `features/` for `eda`). Files shared by everyone (`common.py`, `config.yaml`, `pyproject.toml`/`uv.lock`, `CLAUDE.md`, `README.md`, notebook 00, `data/*.csv`) change only after team agreement, in their own small branch merged to `master` first; then everyone runs `git pull` / `git merge master` into their branch.
+- Merge into `master` via pull request when a variant is complete (notebook runs top to bottom, `.npy` + `results/*.csv` present). Pull `master` into your branch often to pick up others' predictions (S5 needs them).
+- Do not add `Co-Authored-By`, "Generated with Claude Code", or any other Claude attribution to commit messages or PR descriptions. Commits are authored by team members only.
+- Do not commit or push reference PDFs (`docs/papers/*.pdf` is in `.gitignore`), and do not push unless asked.
+
 ## Repo layout
 ```
 config.yaml  common.py

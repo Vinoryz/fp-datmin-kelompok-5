@@ -48,6 +48,15 @@ Setiap skenario mengganti **tepat satu** bagian, sisanya tetap seperti baseline.
 
 Di Minggu 3, varian terbaik tiap skenario (dipilih dari F1 validasi) digabung. Kombinasinya dicek lagi di validasi, karena efek antarfaktor belum tentu saling menambah. Test set hanya dipakai sekali di akhir.
 
+Kerjakan setiap skenario di branch sendiri, jangan langsung di `master`:
+
+```bash
+git switch master && git pull
+git switch -c s3        # s1 … s5, eda (notebook 01), app (Streamlit), report
+```
+
+Di branch skenario, ubah hanya file milik skenario itu: `notebooks/s{N}_…`, `preds/s{N}_*`, dan `results/s{N}_*`. File bersama (`common.py`, `config.yaml`, `pyproject.toml`, notebook 00, `data/*.csv`) hanya diubah setelah disepakati tim. Gabungkan ke `master` lewat pull request setelah variannya selesai.
+
 Untuk mulai mengerjakan skenario, salin `notebooks/s_template.ipynb` menjadi `notebooks/s{N}_{nama}.ipynb`. Petunjuk dan contoh kode tiap skenario ada di dalamnya. Jangan menjalankan ulang notebook 00.
 
 Cara menjalankan satu varian:
