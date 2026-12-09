@@ -1,8 +1,10 @@
 """Helper bersama untuk semua skenario (S1-S5).
 
 Semua nilai default dibaca dari config.yaml. Apa pun yang belajar dari data
-(TF-IDF, scaler, encoder) dibungkus sebagai transformer sklearn supaya hanya
+(TF-IDF, scaler, encoder, model topik) dibungkus sebagai transformer sklearn supaya hanya
 di-fit pada data train / fold train.
+
+Baseline v2: TF-IDF + tabular + distribusi topik LDA -> LogisticRegression balanced.
 
 Pemakaian minimal:
 
@@ -15,16 +17,19 @@ from __future__ import annotations
 
 import html
 import re
+import warnings
 from pathlib import Path
 from typing import Callable
 
 import numpy as np
 import pandas as pd
 import yaml
+from joblib import Memory
 from scipy import sparse
 from sklearn.base import BaseEstimator, TransformerMixin, clone
 from sklearn.compose import ColumnTransformer
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.decomposition import LatentDirichletAllocation
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (average_precision_score, f1_score, matthews_corrcoef,
                              precision_recall_curve, precision_score, recall_score)
@@ -43,6 +48,7 @@ CFG = load_config()
 COLS = CFG["columns"]
 ID, LABEL = COLS["id"], COLS["label"]
 TEXT_COLS = COLS["text"]
+BASELINE = CFG["baseline_version"]
 
 
 def path(key: str) -> Path:
@@ -160,6 +166,56 @@ def build_tabular(columns: dict | None = None) -> TabularFeatures:
     return TabularFeatures(columns)
 
 
+# --------------------------------------------------------------------------- topik
+
+_VECTORIZER_KEYS = ("min_df", "max_df", "max_features", "token_pattern", "stop_words")
+
+
+def _fit_topic(texts: np.ndarray, params: dict):
+    """Hitung kata -> LDA. Hasil sama untuk teks dan params yang sama (random_state tetap)."""
+    vec = CountVectorizer(**{k: params[k] for k in _VECTORIZER_KEYS})
+    counts = vec.fit_transform(texts)
+    lda = LatentDirichletAllocation(**{k: v for k, v in params.items() if k not in _VECTORIZER_KEYS}, n_jobs=-1)
+    return vec, lda.fit(counts)
+
+
+# Fit LDA ~1 menit; fold yang sama dipakai banyak varian dan seed, jadi hasilnya disimpan di disk.
+_fit_topic_cached = Memory(ROOT / CFG["paths"]["cache"], verbose=0).cache(_fit_topic)
+
+
+class TopicFeatures(BaseEstimator, TransformerMixin):
+    """Distribusi topik LDA per lowongan (kolom 'text' dari prepare), konfigurasi dari bagian topic config.yaml.
+
+    Model topik di-fit tanpa label, di dalam pipeline, jadi ikut di-fit ulang di setiap fold.
+    cache=True: hasil fit disimpan di .cache/topic per (isi teks, params) dan dipakai ulang bila sama persis.
+    """
+
+    def __init__(self, params: dict | None = None, cache: bool = True):
+        self.params = params
+        self.cache = cache
+
+    @staticmethod
+    def _texts(X) -> np.ndarray:
+        return np.asarray(X, dtype=object).ravel()
+
+    def fit(self, X, y=None):
+        params = {**CFG["topic"], **(self.params or {})}
+        fit = _fit_topic_cached if self.cache else _fit_topic
+        self.vectorizer_, self.lda_ = fit(self._texts(X), params)
+        return self
+
+    def transform(self, X) -> np.ndarray:
+        return self.lda_.transform(self.vectorizer_.transform(self._texts(X)))
+
+    def get_feature_names_out(self, input_features=None):
+        return np.array([f"topic_{j}" for j in range(self.lda_.n_components)], dtype=object)
+
+
+def build_topic(**params) -> TopicFeatures:
+    """Transformer topik baru (belum di-fit); params menimpa bagian topic config.yaml."""
+    return TopicFeatures(params or None)
+
+
 # --------------------------------------------------------------------------- model
 
 def default_vectorizer(**overrides) -> TfidfVectorizer:
@@ -172,8 +228,11 @@ def default_model(seed: int = 42, **overrides) -> LogisticRegression:
     return LogisticRegression(**{**CFG["model"], **overrides}, random_state=seed)
 
 
-def build_features(vectorizer=None, text: bool = True, tabular: bool = True) -> ColumnTransformer:
-    """Teks (kolom 'text' dari prepare) + tabular (kolom mentah)."""
+def build_features(vectorizer=None, text: bool = True, tabular: bool = True, topic: bool = True) -> ColumnTransformer:
+    """Teks (TF-IDF dari kolom 'text') + tabular (kolom mentah) + distribusi topik (LDA dari kolom 'text').
+
+    Ketiga bagian bisa dimatikan sendiri-sendiri, misal S2 'teks saja' = build_features(tabular=False, topic=False).
+    """
     parts = []
     if text:
         parts.append(("text", vectorizer or default_vectorizer(), "text"))
@@ -181,11 +240,13 @@ def build_features(vectorizer=None, text: bool = True, tabular: bool = True) -> 
         raw_cols = sorted(set(TEXT_COLS) | set(COLS["binary"]) | set(COLS["missing_indicator"])
                           | (set(COLS["categorical"]) - {"country"}) | {"location"})
         parts.append(("tab", build_tabular(), raw_cols))
+    if topic:
+        parts.append(("topic", build_topic(), "text"))
     return ColumnTransformer(parts, sparse_threshold=1.0)
 
 
 def default_pipeline(seed: int = 42) -> Pipeline:
-    """Baseline: TF-IDF + tabular -> LogisticRegression."""
+    """Baseline v2: TF-IDF + tabular + distribusi topik -> LogisticRegression."""
     return Pipeline([("features", build_features()), ("model", default_model(seed))])
 
 
@@ -236,12 +297,35 @@ def save_preds(scenario: str, variant: str, oof, val, test) -> None:
 def save_result(scenario: str, variant: str, rows: list[dict] | pd.DataFrame) -> pd.DataFrame:
     """rows: satu dict per (seed, threshold_type) berisi metrik dari evaluate()."""
     df = pd.DataFrame(rows)
+    df.insert(0, "baseline", BASELINE)
     df.insert(0, "variant", variant)
     df.insert(0, "scenario", scenario)
     out = path("results")
     out.mkdir(exist_ok=True)
     df.to_csv(out / f"{scenario}_{variant}.csv", index=False)
     return df
+
+
+def read_result(file: str | Path) -> pd.DataFrame:
+    """Baca satu results/*.csv. File tanpa kolom 'baseline' dibuat sebelum v2, jadi ditandai 'v1'."""
+    df = pd.read_csv(file)
+    if "baseline" not in df:
+        df.insert(2, "baseline", "v1")
+    return df
+
+
+def check_baseline(names=None) -> pd.DataFrame:
+    """Versi baseline tiap file di results/ (atau hanya `names`, misal ['s0_baseline', 's3_smote']).
+
+    Kolom 'perlu_ulang' = True bila file dibuat dengan baseline lama: jalankan ulang variannya setelah merge master.
+    Prediksi di preds/ ikut versi file results/ dengan nama yang sama.
+    """
+    files = sorted(path("results").glob("*.csv")) if names is None else [path("results") / f"{n}.csv" for n in names]
+    rows = [{"name": f.stem, "baseline": read_result(f)["baseline"].iloc[0] if f.exists() else "tidak ada"}
+            for f in files]
+    out = pd.DataFrame(rows, columns=["name", "baseline"]).set_index("name")
+    out["perlu_ulang"] = out["baseline"] != BASELINE
+    return out
 
 
 def summarize(results: pd.DataFrame, metrics=("f1", "precision", "recall", "pr_auc", "mcc")) -> pd.DataFrame:
@@ -255,9 +339,10 @@ def compare_results(scenario: str, baseline: str = "s0_baseline", split: str = "
     """Rata-rata metrik antar seed untuk semua varian satu skenario + baseline.
 
     Diurutkan menurut F1 (tie -> PR-AUC); kolom delta_f1 = selisih terhadap baseline.
+    Kolom 'baseline' = versi baseline saat hasil dibuat; ada peringatan bila tidak sama dengan versi sekarang.
     """
     files = [path("results") / f"{baseline}.csv", *sorted(path("results").glob(f"{scenario}_*.csv"))]
-    df = pd.concat([pd.read_csv(f) for f in dict.fromkeys(files) if f.exists()], ignore_index=True)
+    df = pd.concat([read_result(f) for f in dict.fromkeys(files) if f.exists()], ignore_index=True)
     df = df[(df["split"] == split) & (df["threshold_type"] == threshold_type)]
     df["name"] = df["scenario"] + "_" + df["variant"]
     metrics = ["f1", "precision", "recall", "pr_auc", "mcc"]
@@ -265,6 +350,11 @@ def compare_results(scenario: str, baseline: str = "s0_baseline", split: str = "
     out["f1_std"] = df.groupby("name")["f1"].std().fillna(0)
     out["n_seeds"] = df.groupby("name")["seed"].nunique()
     out["delta_f1"] = out["f1"] - out.loc[baseline, "f1"]
+    out["baseline"] = df.groupby("name")["baseline"].first()
+    lama = out.index[out["baseline"] != BASELINE].tolist()
+    if lama:
+        warnings.warn(f"Dibuat dengan baseline lama (bukan {BASELINE}), jalankan ulang setelah merge master: {lama}",
+                      stacklevel=2)
     return out.sort_values(["f1", "pr_auc"], ascending=False).round(4)
 
 
