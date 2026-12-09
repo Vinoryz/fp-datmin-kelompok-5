@@ -38,29 +38,48 @@ Data → EDA → Topic modeling (per class, real vs fake) → Preprocessing (ded
 preds/{scenario}_{variant}_oof.npy   # fraud prob on train, 5-fold OOF, train.csv order
 preds/{scenario}_{variant}_val.npy
 preds/{scenario}_{variant}_test.npy
-results/{scenario}_{variant}.csv     # f1, precision, recall, pr_auc, mcc, seed
+results/{scenario}_{variant}.csv     # one row per (seed, split, threshold_type)
 ```
-Shared helpers in `common.py`: load_split, build_text, build_tabular, default_vectorizer, default_model, evaluate, save_preds, save_result. Defaults also in `config.yaml`.
+- `results` columns: scenario, variant, seed, split (`val`|`oof`), threshold_type (`default`=0.5 | `val_tuned`), f1, precision, recall, pr_auc, mcc, threshold. No test metrics until the final evaluation.
+- `.npy` files hold the seed-42 (first seed) predictions. `preds/*.npy` **is tracked in Git** (S5 needs everyone's predictions); `features/*.csv` is not.
+- Scenario code is lowercase `s1`…`s5`; baseline is `s0_baseline`. Use the exact variant names in the scenario table so S5 can find the files.
+
+Helpers in `common.py` (defaults read from `config.yaml`):
+- Data: `load_raw`, `load_split(name)`, `load_folds(train)`, `path(key)`; constants `CFG`, `ID`, `LABEL`, `TEXT_COLS`.
+- Text: `clean_text`, `build_text(df, clean=True)`, `prepare(df, clean=True)` → df + `text` column (input to every pipeline).
+- Features/model: `default_vectorizer(**overrides)`, `build_tabular()` (TabularFeatures transformer), `build_features(vectorizer=None, text=True, tabular=True)`, `default_model(seed, **overrides)`, `default_pipeline(seed)`.
+- Evaluation/output: `evaluate`, `best_threshold`, `oof_predict`, `save_preds`, `save_result`, `summarize`, `compare_results(scenario)`, `run_variant(scenario, variant, make_estimator, X_tr, X_va, X_te, seeds=None)`.
 
 ## 5 scenarios (one factor changed, everything else at baseline)
-| # | Changes | Variants |
+| # | Changes | Variants → file names (`{scenario}_{variant}`) |
 |---|---|---|
-| S1 Text representation | text vectorizer | TF-IDF word (baseline), + char n-gram, Word2Vec/GloVe mean, Sentence-BERT embedding, no cleaning |
-| S2 Multimodal fusion + topics | feature set | text only, tabular only, text+tabular (baseline), + topic features, late fusion. Topic model fit on train → `features/topics.csv` |
-| S3 Imbalance | imbalance handling | none, class weight (baseline), undersampling, SMOTE, Borderline-SMOTE/ADASYN; resample inside train/folds only |
-| S4 Model comparison | model | NB, LR (baseline), calibrated Linear SVM, BiLSTM, DistilBERT fine-tune |
-| S5 Ensemble (mandatory) | combination | Random Forest, XGBoost, soft voting, stacking (OOF, LR meta), cascade SVM → DistilBERT |
+| S1 Text representation | text vectorizer | TF-IDF word = `s0_baseline`; + char n-gram `s1_char`; Word2Vec/GloVe mean `s1_w2v`; Sentence-BERT `s1_sbert`; no cleaning `s1_noclean` |
+| S2 Multimodal fusion + topics | feature set | text only `s2_text`; tabular only `s2_tab`; text+tabular = `s0_baseline`; + topic features `s2_topic`; late fusion `s2_late`. Topic model fit on train → `features/topics.csv` |
+| S3 Imbalance | imbalance handling | none `s3_none`; class weight = `s0_baseline`; undersampling `s3_under`; SMOTE `s3_smote`; Borderline-SMOTE `s3_bsmote`; ADASYN `s3_adasyn`; resample inside train/folds only |
+| S4 Model comparison | model | NB `s4_nb`; LR = `s0_baseline`; calibrated Linear SVM `s4_svm`; BiLSTM `s4_bilstm`; DistilBERT fine-tune `s4_distilbert` |
+| S5 Ensemble (mandatory) | combination | Stage 1: Random Forest `s5_rf`, XGBoost `s5_xgb`, soft voting `s5_vote`, stacking (OOF, LR meta) `s5_stack`, cascade SVM → DistilBERT `s5_cascade`. Final stage: `s5_final_{vote,stack,cascade}` |
 
-Baseline `s0` = TF-IDF (cleaned text) + tabular → LR balanced, threshold 0.5. Every scenario changes exactly one of these and keeps the rest at baseline, so S1–S4 run in parallel without waiting on each other. Week 3: pick the best variant per scenario on val, combine, and check the combination on val against the baseline and each single best (effects may not add up; drop a component that hurts). Factors that don't apply to a model use a fixed rule, not a new search: NB uses equivalent `sample_weight`; DistilBERT/BiLSTM use their own text input (S1 n/a) and weighted loss for imbalance.
+### How to work on a scenario
+- Copy `notebooks/s_template.ipynb` → `notebooks/s{N}_{name}.ipynb`, set `SCENARIO`, one cell per variant: `make_estimator(seed)` → `run_variant(...)`, finish with `compare_results(SCENARIO)`. Never rerun notebook 00; don't change `config.yaml`/`common.py` without the team.
+- Anything that learns from data goes **inside** the estimator returned by `make_estimator`, so it is refit per fold.
+- Deterministic models (LR, NB, linear SVM) may use `seeds=[42]`; seeded models (RF, XGB, SMOTE, neural nets) use all 3 seeds unless the DL rule below says otherwise.
+- S1: char n-gram = `FeatureUnion` of default + char_wb TF-IDF; no cleaning = `prepare(df, clean=False)`; Word2Vec trained on train folds only; SBERT is pretrained (needs `uv sync --group dl`). Tabular part stays as baseline.
+- S2: text only `build_features(tabular=False)`, tabular only `build_features(text=False)`; `s2_topic` depends on `features/topics.csv` from notebook 01 (topic model fit on train only; val/test topics are `transform` outputs); late fusion = separate text and tabular models, average their probabilities (OOF from each).
+- S3: imblearn `Pipeline` with the sampler between `features` and `model`, and `default_model(seed, class_weight=None)`; `s3_none` = baseline with `class_weight=None`.
+- S4: NB needs non-negative features (the scaled text-length column is not) — use text-only TF-IDF or MinMax-scale the tabular part, and pass balanced `sample_weight`. SVM = `CalibratedClassifierCV(LinearSVC(class_weight="balanced"))`. Non-sklearn models: wrap with `fit(X, y)` / `predict_proba(X)` on the prepared DataFrame, or write the same files yourself with `save_preds` + `save_result` (same columns).
+- S5: Stage 1 uses fixed candidates on default features and reads OOF/val/test `.npy` from `preds/` (stacking meta-model trained on OOF only).
+
+Baseline `s0` = TF-IDF (cleaned text) + tabular → LR balanced, threshold 0.5. Every scenario changes exactly one of these and keeps the rest at baseline, so S1–S4 run in parallel without waiting on each other. Final stage: pick the best variant per scenario on val, combine, and check the combination on val against the baseline and each single best (effects may not add up; drop a component that hurts). Factors that don't apply to a model use a fixed rule, not a new search: NB uses equivalent `sample_weight`; DistilBERT/BiLSTM use their own text input (S1 n/a) and weighted loss for imbalance.
 
 Scenario vs optimization: scenarios compare different methods with a hypothesis each; hyperparameter tuning is a separate, equal step for all variants.
 
-## Workflow so no one waits
-1. Day 1–2: one person builds split, folds, common.py, config.yaml, runs baseline.
-2. Week 1: S5 Stage 1 builds a parametric ensemble framework using fixed candidates (LR, SVM, NB, RF on default features). S1–S4 run in parallel.
-3. Week 2: S1–S4 finish and save preds/results. S5 works on Streamlit + SHAP. Mid deadline: all S1–S4 variants in `preds/`.
-4. Week 3: final model = best choice from each of S1–S4 (picked on validation); S5 Stage 3 reruns ensemble with best predictions; evaluate once on test; compare with Stage 1.
-5. Week 4: analysis, report, Streamlit, repo.
+## Workflow (compressed: only 2 weeks — Week 2 now, Week 3 = submission + demo)
+Originally planned for 4 weeks; Week 1 was spent on setup. Foundation (split, folds, `common.py`, `config.yaml`, baseline, template) is done.
+1. **Week 2 – first half:** everything in parallel. S1–S4 run their variants (classic ML first, DL last); notebook 01 (EDA + BERTopic → `features/topics.csv`); S5 Stage 1 on fixed candidates; Streamlit skeleton.
+2. **Week 2 – end (hard cutoff):** all S1–S4 variants in `preds/` + `results/` and pushed. A variant not finished by then is dropped and noted as future work in the report, not waited on.
+3. **Week 3 – start:** pick best per scenario on val, combine and check on val, S5 final stage, evaluate **once** on test, McNemar for top models, SHAP/LIME + error analysis.
+4. **Week 3 – before submission:** report, Streamlit demo with the final model, repo cleanup, prototype screenshots, demo rehearsal.
+Priority if time runs short: S5 (mandatory) and at least one variant per scenario > classic-ML variants > DL variants (BiLSTM, DistilBERT, SBERT) > BERTopic topic features.
 
 ## Environment
 - Package manager: **uv** only (no pip/conda). Python 3.11, `.venv` at repo root.
@@ -71,7 +90,7 @@ Scenario vs optimization: scenarios compare different methods with a hypothesis 
 ```
 config.yaml  common.py
 data/  features/  preds/  results/
-notebooks/ 00_split_dan_baseline, 01_eda_topic_modeling, s1_…s5_…
+notebooks/ 00_split_dan_baseline, 01_eda_topic_modeling, s_template, s1_…s5_…
 app/streamlit_app.py
 docs/papers/   # reference PDFs
 ```
@@ -87,6 +106,8 @@ docs/papers/   # reference PDFs
 - Idea presentation deck (6 slides: Cover, Pendahuluan, Dataset, Metodologi, Skenario, Evaluasi) done; team = Kelompok 5. Member names / PIC still placeholders.
 - EDA box in flowchart: either remove or present as planned work (EDA not yet done by team).
 - Slide note for S5 should read: built first on baseline, rerun with best config from S1–S4.
-- Done: `config.yaml`, `common.py`, `notebooks/00_split_dan_baseline.ipynb`. After dedup 15,787 rows (673 fake): train 11,050 / val 2,368 / test 2,369. Baseline = `s0_baseline` (val F1 0.628 @0.5, 0.740 @tuned 0.805; PR-AUC 0.800; MCC 0.633).
-- Usage: `X = prepare(load_split(...))`, then `run_variant(scenario, variant, make_estimator, X_tr, X_va, X_te)` where `make_estimator(seed)` returns an unfitted sklearn estimator taking the prepared DataFrame.
-- Next: EDA + topic modeling (`01_…`), S1–S4 in parallel, S5 Stage 1.
+- Done: `config.yaml`, `common.py`, `notebooks/00_split_dan_baseline.ipynb`, `notebooks/s_template.ipynb`. After dedup 15,787 rows (673 fake): train 11,050 / val 2,368 / test 2,369. Baseline = `s0_baseline` (val F1 0.628 @0.5, 0.740 @tuned 0.805; PR-AUC 0.800; MCC 0.633).
+- Quick sanity checks (single fit, val, @0.5, not saved — official numbers come from `run_variant`): char n-gram F1 0.706, text only 0.759, SMOTE 0.706, calibrated SVM 0.828. Text only beating text+tabular suggests the tabular part pushes LR to over-flag at 0.5; S2 should check this with full runs.
+- Open: member names / PIC per scenario still placeholders.
+- Open (team decision): cost of DL variants — full contract = 5-fold OOF × 3 seeds = 15 DistilBERT fine-tunes on a 4 GB GPU. Options: seed 42 only; OOF only if the model is used in stacking (cascade needs only val/test); run on Colab.
+- Next (Week 2): S1–S4 variants, notebook 01, S5 Stage 1, Streamlit skeleton.
