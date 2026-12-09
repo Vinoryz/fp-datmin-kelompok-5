@@ -51,6 +51,8 @@ Shared helpers in `common.py`: load_split, build_text, build_tabular, default_ve
 | S4 Model comparison | model | NB, LR (baseline), calibrated Linear SVM, BiLSTM, DistilBERT fine-tune |
 | S5 Ensemble (mandatory) | combination | Random Forest, XGBoost, soft voting, stacking (OOF, LR meta), cascade SVM → DistilBERT |
 
+Baseline `s0` = TF-IDF (cleaned text) + tabular → LR balanced, threshold 0.5. Every scenario changes exactly one of these and keeps the rest at baseline, so S1–S4 run in parallel without waiting on each other. Week 3: pick the best variant per scenario on val, combine, and check the combination on val against the baseline and each single best (effects may not add up; drop a component that hurts). Factors that don't apply to a model use a fixed rule, not a new search: NB uses equivalent `sample_weight`; DistilBERT/BiLSTM use their own text input (S1 n/a) and weighted loss for imbalance.
+
 Scenario vs optimization: scenarios compare different methods with a hypothesis each; hyperparameter tuning is a separate, equal step for all variants.
 
 ## Workflow so no one waits
@@ -85,7 +87,6 @@ docs/papers/   # reference PDFs
 - Idea presentation deck (6 slides: Cover, Pendahuluan, Dataset, Metodologi, Skenario, Evaluasi) done; team = Kelompok 5. Member names / PIC still placeholders.
 - EDA box in flowchart: either remove or present as planned work (EDA not yet done by team).
 - Slide note for S5 should read: built first on baseline, rerun with best config from S1–S4.
-- Next: build `common.py`, `config.yaml`, `00_split_dan_baseline` notebook.
-## Git
-- Jangan tambahkan `Co-Authored-By`, "Generated with Claude Code", atau atribusi Claude lain di pesan commit maupun deskripsi PR. Author commit hanya anggota tim.
-- Jangan commit/push PDF paper (`docs/papers/*.pdf` sudah di-.gitignore) dan jangan push tanpa diminta.
+- Done: `config.yaml`, `common.py`, `notebooks/00_split_dan_baseline.ipynb`. After dedup 15,787 rows (673 fake): train 11,050 / val 2,368 / test 2,369. Baseline = `s0_baseline` (val F1 0.628 @0.5, 0.740 @tuned 0.805; PR-AUC 0.800; MCC 0.633).
+- Usage: `X = prepare(load_split(...))`, then `run_variant(scenario, variant, make_estimator, X_tr, X_va, X_te)` where `make_estimator(seed)` returns an unfitted sklearn estimator taking the prepared DataFrame.
+- Next: EDA + topic modeling (`01_…`), S1–S4 in parallel, S5 Stage 1.

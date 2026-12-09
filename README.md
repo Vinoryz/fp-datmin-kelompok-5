@@ -25,6 +25,37 @@ uv run python -c "import nltk; [nltk.download(r) for r in ('stopwords', 'punkt',
 
 Unduh "Real or Fake: Fake Job Posting Prediction" dari Kaggle, lalu simpan sebagai `data/raw/fake_job_postings.csv`. File ini tidak disimpan di Git.
 
+## Baseline dan skenario
+
+Baseline (`s0_baseline`, dibuat di `notebooks/00_split_dan_baseline.ipynb`):
+
+```
+5 kolom teks → dibersihkan → TF-IDF (50.000 fitur)  ┐
+kolom tabular → flag, one-hot, indikator kosong (100) ┴→ LogisticRegression (class_weight balanced) → prob ≥ 0,5 = palsu
+```
+
+F1 validasi baseline: **0,628** (precision 0,494, recall 0,861, PR-AUC 0,800).
+
+Setiap skenario mengganti **tepat satu** bagian, sisanya tetap seperti baseline. Karena itu semua skenario bisa dikerjakan bersamaan.
+
+| Skenario | Yang diganti | Default |
+|---|---|---|
+| S1 | representasi teks | TF-IDF word 1–2 gram |
+| S2 | set fitur | teks + tabular |
+| S3 | penanganan imbalance | class weight balanced |
+| S4 | model | LogisticRegression |
+| S5 | kombinasi model (ensemble) | model tunggal |
+
+Di Minggu 3, varian terbaik tiap skenario (dipilih dari F1 validasi) digabung. Kombinasinya dicek lagi di validasi, karena efek antarfaktor belum tentu saling menambah. Test set hanya dipakai sekali di akhir.
+
+Cara menjalankan satu varian:
+
+```python
+from common import *
+X_tr, X_va, X_te = (prepare(load_split(s)) for s in ("train", "val", "test"))
+run_variant("s3", "smote", make_estimator, X_tr, X_va, X_te)   # make_estimator(seed) -> estimator sklearn belum di-fit
+```
+
 ## Menjalankan notebook
 
 Di VS Code, buka notebook di folder `notebooks/`, klik **Select Kernel** → **Python Environments** → `.venv`.
