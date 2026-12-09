@@ -9,6 +9,7 @@ data/raw/*.zip
 
 # Keluaran yang bisa dibuat ulang (preds/*.npy sengaja dilacak: dibutuhkan S5)
 features/*.csv
+.cache/
 
 # File model besar
 *.pt

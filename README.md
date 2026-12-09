@@ -27,21 +27,24 @@ Unduh "Real or Fake: Fake Job Posting Prediction" dari Kaggle, lalu simpan sebag
 
 ## Baseline dan skenario
 
-Baseline (`s0_baseline`, dibuat di `notebooks/00_split_dan_baseline.ipynb`):
+Baseline v2 (`s0_baseline`, dibuat di `notebooks/00_split_dan_baseline.ipynb`):
 
 ```
-5 kolom teks → dibersihkan → TF-IDF (50.000 fitur)  ┐
-kolom tabular → flag, one-hot, indikator kosong (100) ┴→ LogisticRegression (class_weight balanced) → prob ≥ 0,5 = palsu
+5 kolom teks → dibersihkan → TF-IDF (50.000 fitur)           ┐
+kolom tabular → flag, one-hot, indikator kosong (100)          ├→ LogisticRegression (class_weight balanced) → prob ≥ 0,5 = palsu
+5 kolom teks → dibersihkan → hitung kata → LDA (30 topik)      ┘
 ```
 
-F1 validasi baseline: **0,628** (precision 0,494, recall 0,861, PR-AUC 0,800).
+F1 validasi baseline: **0,650** (precision 0,506, recall 0,911, PR-AUC 0,798). Konfigurasi topik dipilih di `notebooks/01b_topic_modeling.ipynb`.
+
+Hasil di `results/` mencatat versi baseline (kolom `baseline`). Hasil yang dibuat sebelum topik ditambahkan (v1) perlu dijalankan ulang setelah `git merge master`; `check_baseline()` menampilkan daftarnya. Fit LDA per fold disimpan di `.cache/topic`, jadi hanya run pertama yang lama.
 
 Setiap skenario mengganti **tepat satu** bagian, sisanya tetap seperti baseline. Karena itu semua skenario bisa dikerjakan bersamaan.
 
 | Skenario | Yang diganti | Default |
 |---|---|---|
 | S1 | representasi teks | TF-IDF word 1–2 gram |
-| S2 | set fitur | teks + tabular |
+| S2 | set fitur | teks + tabular + topik |
 | S3 | penanganan imbalance | class weight balanced |
 | S4 | model | LogisticRegression |
 | S5 | kombinasi model (ensemble) | model tunggal |
