@@ -1,6 +1,10 @@
 # Default bersama (dikunci hari pertama, lihat CLAUDE.md "Shared defaults").
 # Jangan diubah tanpa kesepakatan tim: semua skenario membandingkan terhadap nilai ini.
 
+# v1 = TF-IDF + tabular; v2 = + distribusi topik LDA (bagian topic). Ditulis ke kolom 'baseline'
+# di results/*.csv, supaya hasil yang dibuat dengan baseline lama ketahuan.
+baseline_version: v2
+
 paths:
   raw: data/raw/fake_job_postings.csv
   train: data/train.csv
@@ -10,6 +14,7 @@ paths:
   preds: preds
   results: results
   features: features
+  cache: .cache/topic   # hasil fit model topik per fold (dibuat otomatis, tidak di-commit)
 
 columns:
   id: job_id
@@ -40,6 +45,18 @@ tfidf:
   max_features: 50000
   sublinear_tf: true
   stop_words: english
+
+# Distribusi topik: hitung kata -> LDA pada kolom 'text' (dipilih di notebooks/01b_topic_modeling.ipynb).
+topic:
+  min_df: 5
+  max_df: 0.25
+  max_features: 10000
+  token_pattern: '(?u)\b[a-z]{3,}\b'
+  stop_words: english
+  n_components: 30
+  learning_method: batch
+  max_iter: 20
+  random_state: 42
 
 model:
   C: 1.0
