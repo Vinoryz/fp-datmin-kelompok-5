@@ -7,8 +7,7 @@ __pycache__/
 data/raw/*.csv
 data/raw/*.zip
 
-# Keluaran yang bisa dibuat ulang
-preds/*.npy
+# Keluaran yang bisa dibuat ulang (preds/*.npy sengaja dilacak: dibutuhkan S5)
 features/*.csv
 
 # File model besar

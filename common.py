@@ -246,8 +246,26 @@ def save_result(scenario: str, variant: str, rows: list[dict] | pd.DataFrame) ->
 
 def summarize(results: pd.DataFrame, metrics=("f1", "precision", "recall", "pr_auc", "mcc")) -> pd.DataFrame:
     """mean ± std antar seed, per (split, threshold_type)."""
-    g = results.groupby(["split", "threshold_type"])[list(metrics)].agg(["mean", "std"])
+    g = results.groupby(["split", "threshold_type"])[list(metrics)].agg(["mean", "std"]).fillna(0)
     return g.apply(lambda r: pd.Series({m: f"{r[(m, 'mean')]:.4f} ± {r[(m, 'std')]:.4f}" for m in metrics}), axis=1)
+
+
+def compare_results(scenario: str, baseline: str = "s0_baseline", split: str = "val",
+                    threshold_type: str = "default") -> pd.DataFrame:
+    """Rata-rata metrik antar seed untuk semua varian satu skenario + baseline.
+
+    Diurutkan menurut F1 (tie -> PR-AUC); kolom delta_f1 = selisih terhadap baseline.
+    """
+    files = [path("results") / f"{baseline}.csv", *sorted(path("results").glob(f"{scenario}_*.csv"))]
+    df = pd.concat([pd.read_csv(f) for f in dict.fromkeys(files) if f.exists()], ignore_index=True)
+    df = df[(df["split"] == split) & (df["threshold_type"] == threshold_type)]
+    df["name"] = df["scenario"] + "_" + df["variant"]
+    metrics = ["f1", "precision", "recall", "pr_auc", "mcc"]
+    out = df.groupby("name")[metrics].mean()
+    out["f1_std"] = df.groupby("name")["f1"].std().fillna(0)
+    out["n_seeds"] = df.groupby("name")["seed"].nunique()
+    out["delta_f1"] = out["f1"] - out.loc[baseline, "f1"]
+    return out.sort_values(["f1", "pr_auc"], ascending=False).round(4)
 
 
 def run_variant(scenario: str, variant: str, make_estimator: Callable,

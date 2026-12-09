@@ -48,6 +48,8 @@ Setiap skenario mengganti **tepat satu** bagian, sisanya tetap seperti baseline.
 
 Di Minggu 3, varian terbaik tiap skenario (dipilih dari F1 validasi) digabung. Kombinasinya dicek lagi di validasi, karena efek antarfaktor belum tentu saling menambah. Test set hanya dipakai sekali di akhir.
 
+Untuk mulai mengerjakan skenario, salin `notebooks/s_template.ipynb` menjadi `notebooks/s{N}_{nama}.ipynb`. Petunjuk dan contoh kode tiap skenario ada di dalamnya. Jangan menjalankan ulang notebook 00.
+
 Cara menjalankan satu varian:
 
 ```python
