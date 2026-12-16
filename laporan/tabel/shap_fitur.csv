@@ -1,0 +1,31 @@
+,,fitur,shap,arah
+Linear SVM,0,country = US,0.14290579963702832,palsu
+Linear SVM,1,required_education = Bachelor's Degree,0.11043601154281332,asli
+Linear SVM,2,punya logo perusahaan,0.09489809393954722,asli
+Linear SVM,3,company_profile kosong,0.0894631047255893,palsu
+Linear SVM,4,industry = Internet,0.07675355742299887,asli
+Linear SVM,5,panjang teks,0.07471758036302302,asli
+Linear SVM,6,required_experience = Associate,0.07294440358885096,asli
+Linear SVM,7,country = GR,0.057499463796291415,asli
+Linear SVM,8,industry = Computer Software,0.0571374157891604,asli
+Linear SVM,9,department kosong,0.046031269056149064,asli
+Linear SVM,10,required_experience = Mid-Senior level,0.04411890922567992,asli
+Linear SVM,11,industry = lainnya,0.04209468086485146,asli
+Linear SVM,12,function = Health Care Provider,0.03865508483590179,asli
+Linear SVM,13,required_education = Missing,0.038489290062664126,asli
+Linear SVM,14,salary_range kosong,0.03381343361674205,asli
+XGBoost,0,punya logo perusahaan,0.7460785508155823,asli
+XGBoost,1,company_profile kosong,0.710829496383667,palsu
+XGBoost,2,"topik 24 (procedures, manager, employees)",0.707158088684082,palsu
+XGBoost,3,“growing”,0.2772514820098877,asli
+XGBoost,4,"topik 19 (equipment, medical, patient)",0.2769837975502014,palsu
+XGBoost,5,required_education = Bachelor's Degree,0.21981872618198395,asli
+XGBoost,6,salary_range kosong,0.19484074413776398,asli
+XGBoost,7,“encouraged”,0.18559470772743225,palsu
+XGBoost,8,country = US,0.17985504865646362,palsu
+XGBoost,9,"topik 9 (sales, representative, home)",0.1770089715719223,palsu
+XGBoost,10,“experience”,0.16619087755680084,asli
+XGBoost,11,"topik 15 (assistant, administrative, travel)",0.15772908926010132,palsu
+XGBoost,12,“social”,0.14479325711727142,asli
+XGBoost,13,industry = Oil & Energy,0.130976602435112,palsu
+XGBoost,14,country = GR,0.1271170824766159,asli
