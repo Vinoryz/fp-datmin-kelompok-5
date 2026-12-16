@@ -1,0 +1,4 @@
+scenario,variant,baseline,seed,split,threshold_type,f1,precision,recall,pr_auc,mcc,threshold,members,meta_class_weight
+s5,final_stack,v2,42,val,default,0.8631578947368421,0.9213483146067416,0.8118811881188119,0.9261579595308921,0.8593238853021467,0.5,s2_text+s3_smote+s4_svm+s4_distilbert+s5_xgb,None
+s5,final_stack,v2,42,val,val_tuned,0.882051282051282,0.9148936170212766,0.8514851485148515,0.9261579595308921,0.8776083334052405,0.4353315175110517,s2_text+s3_smote+s4_svm+s4_distilbert+s5_xgb,None
+s5,final_stack,v2,42,oof,default,0.8431818181818181,0.9070904645476773,0.7876857749469215,0.9004958546732573,0.8389727987374375,0.5,s2_text+s3_smote+s4_svm+s4_distilbert+s5_xgb,None
