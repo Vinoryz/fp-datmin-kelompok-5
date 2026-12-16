@@ -1,4 +1,4 @@
 # Aplikasi Streamlit
 
-- Repo aplikasi (privat): https://github.com/AdityaHandrian/streamlit-deteksi-lowongan-palsu
-- Alamat web: belum aktif, diisi setelah deploy di Streamlit Community Cloud
+- Web: https://deteksi-lowongan-palsu-kel5.streamlit.app/
+- Repo aplikasi: https://github.com/AdityaHandrian/streamlit-deteksi-lowongan-palsu
