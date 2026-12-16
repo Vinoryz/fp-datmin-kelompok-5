@@ -56,11 +56,11 @@ Helpers in `common.py` (defaults read from `config.yaml`):
 ## 5 scenarios (one factor changed, everything else at baseline)
 | # | PIC | Changes | Variants → file names (`{scenario}_{variant}`) |
 |---|---|---|---|
-| S1 Text representation | Jasmine Putri Alesyah (5025231303) | text vectorizer | TF-IDF word = `s0_baseline`; BoW `s1_bow`; word 1–3 gram `s1_word13`; char n-gram `s1_char`; word+char `s1_word_char`; TF-IDF+SVD `s1_svd`; no cleaning `s1_noclean` |
+| S1 Text representation | Jasmine Putri Alesyah (5025231303) | text vectorizer | TF-IDF word = `s0_baseline`; + char n-gram `s1_char`; Word2Vec/GloVe mean `s1_w2v`; Sentence-BERT `s1_sbert`; no cleaning `s1_noclean` |
 | S2 Multimodal fusion + topics | Ahmad Fadhilah Mappisara (5025221195) | feature set | text only `s2_text`; tabular only `s2_tab`; text+tabular+topic = `s0_baseline`; text+tabular without topics `s2_notopic`; late fusion `s2_late` |
 | S3 Imbalance | Ignatius Devon Andri Putra (5025231159) | imbalance handling | none `s3_none`; class weight = `s0_baseline`; undersampling `s3_under`; SMOTE `s3_smote`; Borderline-SMOTE `s3_bsmote`; ADASYN `s3_adasyn`; resample inside train/folds only |
 | S4 Model comparison | Muhammad Aditya Handrian (5025231292) | model | NB `s4_nb`; LR = `s0_baseline`; calibrated Linear SVM `s4_svm`; BiLSTM `s4_bilstm`; DistilBERT fine-tune `s4_distilbert` |
-| S5 Ensemble (mandatory) | Muhammad Davin Aulia Risky (5025231275) | combination | Stage 1: Random Forest `s5_rf`, XGBoost `s5_xgb`, soft voting `s5_vote`, stacking (OOF, LR meta) `s5_stack`, cascade SVM → XGBoost `s5_cascade`. Final stage: `s5_final_{vote,stack,cascade}` |
+| S5 Ensemble (mandatory) | Muhammad Davin Aulia Risky (5025231275) | combination | Stage 1: Random Forest `s5_rf`, XGBoost `s5_xgb`, soft voting `s5_vote`, stacking (OOF, LR meta) `s5_stack`, cascade SVM → DistilBERT `s5_cascade`. Final stage: `s5_final_{vote,stack,cascade}` |
 
 ### How to work on a scenario
 - Copy `notebooks/s_template.ipynb` → `notebooks/s{N}_{name}.ipynb`, set `SCENARIO`, one cell per variant: `make_estimator(seed)` → `run_variant(...)`, finish with `compare_results(SCENARIO)`. Never rerun notebook 00; don't change `config.yaml`/`common.py` without the team.
@@ -123,6 +123,6 @@ docs/papers/   # reference PDFs
 - Baseline v2 (Dec 2026, branch `base-topic`): topics were added after v1 had already been shared, because the methodology presented to the lecturer puts the topic distribution in the features of every scenario. `s0_baseline` v2: val F1 0.650 @0.5 (P 0.506, R 0.911), 0.738 @tuned 0.803; PR-AUC 0.798; MCC 0.661; OOF F1 0.625, PR-AUC 0.778. v1 was val F1 0.628 @0.5, 0.740 @tuned, PR-AUC 0.800: topics raise recall at 0.5 but do not improve ranking (PR-AUC), and each fit is ~4× slower (the cache absorbs most of it). Split files unchanged (checksums verified when notebook 00 was rerun).
 - Rerun needed after merging master: S3 (pushed on v1, branch `s3`), S5 Stage 1 (local branch `s5`, v1), and any S1/S2/S4 runs made before v2.
 - Quick sanity checks from v1 (single fit, val, @0.5, not saved — official numbers come from `run_variant`): char n-gram F1 0.706, text only 0.759, SMOTE 0.706, calibrated SVM 0.828. Text only beating text+tabular suggests the tabular part (and now the topic part) pushes LR to over-flag at 0.5; S2 should check this with full runs.
-- Streamlit app deployed at https://deteksi-lowongan-palsu-kel5.streamlit.app/ (repo: `AdityaHandrian/streamlit-deteksi-lowongan-palsu`).
+- Done: member names / PIC per scenario updated.
 - Open (team decision): cost of DL variants — full contract = 5-fold OOF × 3 seeds = 15 DistilBERT fine-tunes on a 4 GB GPU. Options: seed 42 only; OOF only if the model is used in stacking (cascade needs only val/test); run on Colab.
 - Next (Week 2): merge `base-topic` into `master`; S1–S4 variants on v2; S5 Stage 1 rerun; Streamlit skeleton.

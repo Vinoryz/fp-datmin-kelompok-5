@@ -2,15 +2,13 @@
 
 Final Project Data Mining, Kelompok 5. Proyek ini mendeteksi lowongan kerja palsu dari data teks dan tabular (dataset EMSCAD).
 
-## Anggota dan pembagian tugas
+## Anggota
 
-| Skenario | Fokus pengujian | PIC | NRP |
-|---|---|---|---|
-| S1 | Representasi teks | Jasmine Putri Alesyah | 5025231303 |
-| S2 | Set fitur | Ahmad Fadhilah Mappisara | 5025221195 |
-| S3 | Penanganan imbalance | Ignatius Devon Andri Putra | 5025231159 |
-| S4 | Perbandingan model | Muhammad Aditya Handrian | 5025231292 |
-| S5 | Kombinasi model (ensemble) | Muhammad Davin Aulia Risky | 5025231275 |
+- Jasmine Putri Alesyah (5025231303)
+- Ahmad Fadhilah Mappisara (5025221195)
+- Ignatius Devon Andri Putra (5025231159)
+- Muhammad Aditya Handrian (5025231292)
+- Muhammad Davin Aulia Risky (5025231275)
 
 ## Setup
 
@@ -53,11 +51,11 @@ Setiap skenario mengganti **tepat satu** bagian, sisanya tetap seperti baseline.
 
 | Skenario | Yang diganti | Default | PIC |
 |---|---|---|---|
-| S1 | representasi teks | TF-IDF word 1–2 gram | Jasmine |
-| S2 | set fitur | teks + tabular + topik | Fadhil |
-| S3 | penanganan imbalance | class weight balanced | Devon |
-| S4 | model | LogisticRegression | Adit |
-| S5 | kombinasi model (ensemble) | model tunggal | Davin |
+| S1 | representasi teks | TF-IDF word 1–2 gram | Jasmine Putri Alesyah |
+| S2 | set fitur | teks + tabular + topik | Ahmad Fadhilah Mappisara |
+| S3 | penanganan imbalance | class weight balanced | Ignatius Devon Andri Putra |
+| S4 | model | LogisticRegression | Muhammad Aditya Handrian |
+| S5 | kombinasi model (ensemble) | model tunggal | Muhammad Davin Aulia Risky |
 
 Di Minggu 3, varian terbaik tiap skenario (dipilih dari F1 validasi) digabung. Kombinasinya dicek lagi di validasi, karena efek antarfaktor belum tentu saling menambah. Test set hanya dipakai sekali di akhir.
 
@@ -90,13 +88,10 @@ Lewat browser:
 uv run jupyter lab
 ```
 
-## Aplikasi Streamlit
-
-- Web: https://deteksi-lowongan-palsu-kel5.streamlit.app/
-- Repo deploy: https://github.com/AdityaHandrian/streamlit-deteksi-lowongan-palsu
-
-Menjalankan secara lokal (jika berkas aplikasi tersedia di `app/`):
+## Menjalankan Streamlit
 
 ```bash
 uv run streamlit run app/streamlit_app.py
 ```
+
+Aplikasi Streamlit belum dibuat. Perintah ini berlaku setelah `app/streamlit_app.py` tersedia.
