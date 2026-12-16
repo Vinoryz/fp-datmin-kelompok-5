@@ -1,0 +1,25 @@
+kasus,judul,p_final,kata,bobot
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,encouraged,0.04657578073965219
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,engineering,0.04377516968481248
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,000,0.042264020257163665
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,balance,0.03684201417961174
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,industry,0.03554830021052896
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,general,0.0347514197562362
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,aker,0.03091048773868572
+"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,test,0.009402154702895573
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,software,-0.01821523392998079
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,encouraged,0.013370073122172603
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,email,0.006724213734107646
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,thank,0.006119872195018904
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,calls,0.006031244394893091
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,posting,0.005675085932874931
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,qualified,0.004371586524994886
+"Palsu, lolos",Software Design Engineer,0.0659411389858255,candidates,0.003407729835938403
+"Asli, salah alarm",Data Entry,0.9463238475576088,entry,0.061966848127362695
+"Asli, salah alarm",Data Entry,0.9463238475576088,data,0.05769096990191879
+"Asli, salah alarm",Data Entry,0.9463238475576088,time,0.04602384124944746
+"Asli, salah alarm",Data Entry,0.9463238475576088,wellness,0.043862833022297175
+"Asli, salah alarm",Data Entry,0.9463238475576088,send,0.039639806676436296
+"Asli, salah alarm",Data Entry,0.9463238475576088,employee,0.038713226676114876
+"Asli, salah alarm",Data Entry,0.9463238475576088,know,-0.024706524488912595
+"Asli, salah alarm",Data Entry,0.9463238475576088,yahoo,-0.015612366097398224
