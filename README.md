@@ -2,6 +2,14 @@
 
 Final Project Data Mining, Kelompok 5. Proyek ini mendeteksi lowongan kerja palsu dari data teks dan tabular (dataset EMSCAD).
 
+## Anggota
+
+- Jasmine Putri Alesyah (5025231303)
+- Ahmad Fadhilah Mappisara (5025221195)
+- Ignatius Devon Andri Putra (5025231159)
+- Muhammad Aditya Handrian (5025231292)
+- Muhammad Davin Aulia Risky (5025231275)
+
 ## Setup
 
 Proyek ini memakai [uv](https://docs.astral.sh/uv/), jangan memakai pip atau conda. Python 3.11 diunduh otomatis oleh uv jika belum ada.
@@ -41,13 +49,13 @@ Hasil di `results/` mencatat versi baseline (kolom `baseline`). Hasil yang dibua
 
 Setiap skenario mengganti **tepat satu** bagian, sisanya tetap seperti baseline. Karena itu semua skenario bisa dikerjakan bersamaan.
 
-| Skenario | Yang diganti | Default |
-|---|---|---|
-| S1 | representasi teks | TF-IDF word 1–2 gram |
-| S2 | set fitur | teks + tabular + topik |
-| S3 | penanganan imbalance | class weight balanced |
-| S4 | model | LogisticRegression |
-| S5 | kombinasi model (ensemble) | model tunggal |
+| Skenario | Yang diganti | Default | PIC |
+|---|---|---|---|
+| S1 | representasi teks | TF-IDF word 1–2 gram | Jasmine Putri Alesyah |
+| S2 | set fitur | teks + tabular + topik | Ahmad Fadhilah Mappisara |
+| S3 | penanganan imbalance | class weight balanced | Ignatius Devon Andri Putra |
+| S4 | model | LogisticRegression | Muhammad Aditya Handrian |
+| S5 | kombinasi model (ensemble) | model tunggal | Muhammad Davin Aulia Risky |
 
 Di Minggu 3, varian terbaik tiap skenario (dipilih dari F1 validasi) digabung. Kombinasinya dicek lagi di validasi, karena efek antarfaktor belum tentu saling menambah. Test set hanya dipakai sekali di akhir.
 
