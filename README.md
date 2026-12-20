@@ -90,8 +90,12 @@ uv run jupyter lab
 
 ## Menjalankan Streamlit
 
+Web: https://deteksi-lowongan-palsu-kel5.streamlit.app/
+
+Untuk menjalankan di lokal:
+
 ```bash
 uv run streamlit run app/streamlit_app.py
 ```
 
-Aplikasi Streamlit belum dibuat. Perintah ini berlaku setelah `app/streamlit_app.py` tersedia.
+Model demo tidak disimpan di Git. Latih sekali dengan `uv run python app/core.py`, atau biarkan aplikasi melatihnya saat model pertama kali dipilih. Penjelasan isi folder ada di `app/README.md`.
