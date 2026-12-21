@@ -163,8 +163,8 @@ def page_ringkasan():
 
     st.info("**Ringkasan temuan.** Baseline LR terlalu banyak menandai lowongan di ambang 0,5 (recall tinggi, "
             "precision rendah), sehingga varian yang menaikkan precision memberi F1 lebih tinggi. Kelima skenario "
-            "punya varian di atas baseline: BoW (S1), teks saja (S2), SMOTE (S3), SVM terkalibrasi (S4), dan "
-            "ensemble tahap final (S5) yang menggabungkan varian terbaik lintas skenario (S2 teks saja, S3 SMOTE, "
+            "punya varian di atas baseline: BoW (S1), teks saja (S2), oversampling sinonim (S3), SVM terkalibrasi "
+            "(S4), dan ensemble tahap final (S5) yang menggabungkan model lintas skenario (S2 teks saja, S3 SMOTE, "
             "S4 SVM, S4 DistilBERT, S5 XGBoost). Di validation, **Soft voting (tahap final)** meraih F1 tertinggi "
             "(0,878); di evaluasi akhir test set, **Stacking (tahap final)** mencatat F1 tertinggi (0,881, PR-AUC "
             "0,933) sementara Soft voting (tahap final) mencatat F1 0,851. Lihat halaman **Evaluasi akhir** untuk "
@@ -347,8 +347,9 @@ def page_skenario():
                + NOTE_VAL)
     if sc == "s5":
         st.caption("Kandidat dasar (SVM, NB) hanya bahan ensemble Stage 1, bukan varian S5 yang dilaporkan. "
-                   "Ensemble tahap final menggabungkan varian terbaik lintas skenario (S2 teks saja, S3 SMOTE, "
-                   "S4 SVM, S4 DistilBERT, dan S5 XGBoost), sedangkan Cascade tahap final memakai SVM → DistilBERT.")
+                   "Ensemble tahap final menggabungkan model lintas skenario (S2 teks saja, S3 SMOTE, "
+                   "S4 SVM, S4 DistilBERT, dan S5 XGBoost), sedangkan Cascade tahap final memakai SVM → DistilBERT. "
+                   "Ensemble ini dibuat sebelum varian S3 oversampling sinonim ditambahkan.")
 
     st.markdown("#### Grafik perbandingan")
     metric = st.radio("Metrik", core.METRICS, horizontal=True, format_func=core.METRIC_LABEL.get)
