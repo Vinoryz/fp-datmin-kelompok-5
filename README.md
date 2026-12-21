@@ -99,3 +99,8 @@ uv run streamlit run app/streamlit_app.py
 ```
 
 Model demo tidak disimpan di Git. Latih sekali dengan `uv run python app/core.py`, atau biarkan aplikasi melatihnya saat model pertama kali dipilih. Penjelasan isi folder ada di `app/README.md`.
+
+Panduan untuk pembaca dan penilai:
+
+- [Panduan aplikasi](app/panduan/Panduan_Aplikasi.pdf): cara memakai aplikasi dan kaitan tiap halaman dengan bagian laporan.
+- [Panduan demo Skenario 4](app/panduan/Panduan_Demo.pdf): langkah mengulang demo S4 beserta hasil yang seharusnya terlihat.
