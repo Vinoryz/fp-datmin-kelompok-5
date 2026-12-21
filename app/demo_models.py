@@ -3,7 +3,7 @@
 Setiap resep disalin dari notebook pemilik skenarionya (tanpa mengubah notebook):
 - s1_bow     : notebooks/s1_representasi_teks.ipynb  make_bow
 - s2_text    : notebooks/s2_fitur.ipynb        make_s2_text
-- s3_smote   : notebooks/s3_imbalance.ipynb    make_smote
+- s3_synonym : notebooks/s3_imbalance.ipynb    make_synonym (korpus wordnet diunduh otomatis saat melatih)
 - s4_svm     : notebooks/s4_model.ipynb        make_svm
 - s5_stack   : notebooks/s5_ensemble.ipynb     make_svm/make_nb/make_rf/make_xgb + stacking (meta LR di atas OOF)
 - s0_baseline: common.default_pipeline
@@ -25,7 +25,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 from sklearn.utils.class_weight import compute_sample_weight
 
-from common import build_features, default_model, default_pipeline, path
+from common import TEXT_COLS, build_features, default_model, default_pipeline, path, prepare
 
 
 # --------------------------------------------------------------------------- S1–S4
@@ -40,10 +40,54 @@ def make_s2_text(seed: int = 42):
                      ("model", default_model(seed))])
 
 
-def make_s3_smote(seed: int = 42):
-    from imblearn.over_sampling import SMOTE
+class SynonymOversampler(BaseEstimator):
+    """Oversampling lowongan palsu sampai seimbang dengan penggantian sinonim WordNet (resep notebook S3).
+
+    Sinonim diganti di kolom teks mentah, lalu prepare() membangun ulang kolom 'text' (input TF-IDF dan LDA).
+    """
+
+    def __init__(self, p_replace: float = 0.15, random_state: int = 42):
+        self.p_replace = p_replace
+        self.random_state = random_state
+
+    @staticmethod
+    def _synonyms(word: str) -> list[str]:
+        from nltk.corpus import wordnet as wn
+        names = (lm.name().replace("_", " ").lower() for syn in wn.synsets(word) for lm in syn.lemmas())
+        return sorted({w for w in names if w != word and w.isalpha()})
+
+    def _replace(self, text, rng):
+        if not isinstance(text, str) or not text.strip():
+            return text
+        out = []
+        for w in text.split():
+            if w.isalpha() and len(w) > 3 and rng.random() < self.p_replace:
+                syns = self._synonyms(w.lower())
+                w = rng.choice(syns) if syns else w
+            out.append(w)
+        return " ".join(out)
+
+    def fit_resample(self, X, y):
+        import random
+
+        import nltk
+        import pandas as pd
+        nltk.download("wordnet", quiet=True)   # sekali unduh; sama seperti notebook S3
+        nltk.download("omw-1.4", quiet=True)
+        rng, y = random.Random(self.random_state), np.asarray(y)
+        pos = np.flatnonzero(y == 1)
+        n_add = int((y == 0).sum() - len(pos))
+        if n_add <= 0:
+            return X, y
+        aug = X.iloc[[rng.choice(pos) for _ in range(n_add)]].copy()
+        for c in TEXT_COLS:
+            aug[c] = aug[c].apply(lambda t: self._replace(t, rng))
+        return prepare(pd.concat([X, aug], ignore_index=True)), np.concatenate([y, np.ones(n_add, dtype=y.dtype)])
+
+
+def make_s3_synonym(seed: int = 42):
     from imblearn.pipeline import Pipeline as ImbPipeline
-    return ImbPipeline([("features", build_features()), ("sampler", SMOTE(random_state=seed)),
+    return ImbPipeline([("sampler", SynonymOversampler(random_state=seed)), ("features", build_features()),
                         ("model", default_model(seed, class_weight=None))])
 
 

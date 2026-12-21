@@ -26,7 +26,7 @@ st.set_page_config(page_title="Deteksi Lowongan Palsu · Kelompok 5", page_icon=
 
 ASLI, PALSU, ABU, TOP, MUDA = "#2F6DB5", "#D9731A", "#8A8F98", "#1F5FA8", "#A9B8CA"
 NOTE_VAL = "Validation set (n = 2.368, 101 palsu) dipakai untuk pemilihan model. Hasil evaluasi test set ada di halaman Evaluasi akhir."
-NOTE_TEST = "Test set (n = 2.369, 101 palsu), dievaluasi sekali di tahap akhir (seed 42)."
+NOTE_TEST = "Test set (n = 2.369, 101 palsu), dievaluasi di tahap akhir (seed 42)."
 
 
 # --------------------------------------------------------------------------- data bersama (di-cache)
@@ -163,11 +163,11 @@ def page_ringkasan():
 
     st.info("**Ringkasan temuan.** Baseline LR terlalu banyak menandai lowongan di ambang 0,5 (recall tinggi, "
             "precision rendah), sehingga varian yang menaikkan precision memberi F1 lebih tinggi. Kelima skenario "
-            "punya varian di atas baseline: BoW (S1), teks saja (S2), SMOTE (S3), SVM terkalibrasi (S4), dan "
-            "ensemble tahap final (S5) yang menggabungkan varian terbaik lintas skenario (S2 teks saja, S3 SMOTE, "
-            "S4 SVM, S4 DistilBERT, S5 XGBoost). Di validation, **Soft voting (tahap final)** meraih F1 tertinggi "
-            "(0,878); di evaluasi akhir test set, **Stacking (tahap final)** mencatat F1 tertinggi (0,881, PR-AUC "
-            "0,933) sementara Soft voting (tahap final) mencatat F1 0,851. Lihat halaman **Evaluasi akhir** untuk "
+            "punya varian di atas baseline: BoW (S1), teks saja (S2), oversampling sinonim (S3), SVM terkalibrasi "
+            "(S4), dan ensemble tahap final (S5) yang menggabungkan model lintas skenario (S2 teks saja, S3 oversampling "
+            "sinonim, S4 SVM, S4 DistilBERT, S5 XGBoost). **Soft voting (tahap final)** adalah model terpilih: F1 0,884 "
+            "di validation dan 0,874 di test set (87 dari 101 lowongan palsu ditemukan, 11 salah alarm). Stacking "
+            "(tahap final) mencatat F1 0,884 di validation dan 0,866 di test set. Lihat halaman **Evaluasi akhir** untuk "
             "rincian test set.")
 
 
@@ -347,8 +347,9 @@ def page_skenario():
                + NOTE_VAL)
     if sc == "s5":
         st.caption("Kandidat dasar (SVM, NB) hanya bahan ensemble Stage 1, bukan varian S5 yang dilaporkan. "
-                   "Ensemble tahap final menggabungkan varian terbaik lintas skenario (S2 teks saja, S3 SMOTE, "
-                   "S4 SVM, S4 DistilBERT, dan S5 XGBoost), sedangkan Cascade tahap final memakai SVM → DistilBERT.")
+                   "Soft voting tahap final menggabungkan S2 teks saja, S3 oversampling sinonim, S4 SVM, "
+                   "S4 DistilBERT, dan S5 XGBoost. Stacking tahap final memakai S1 Bag of Words sebagai pengganti "
+                   "S2 teks saja, sedangkan Cascade tahap final memakai SVM → DistilBERT.")
 
     st.markdown("#### Grafik perbandingan")
     metric = st.radio("Metrik", core.METRICS, horizontal=True, format_func=core.METRIC_LABEL.get)
@@ -397,7 +398,10 @@ def page_skenario():
 
 def page_evaluasi_akhir():
     st.title("Evaluasi akhir (test set)")
-    st.caption("Hasil evaluasi sekali jalan pada test set untuk seluruh varian yang dilaporkan. " + NOTE_TEST)
+    st.caption("Hasil evaluasi pada test set untuk seluruh varian yang dilaporkan. " + NOTE_TEST)
+    st.caption("Evaluasi dijalankan ulang setelah S3 menambah oversampling sinonim. Pada run pertama (S3 masih SMOTE), "
+               "F1 test Soft voting 0,851 dan Stacking 0,881. Test set sudah pernah dilihat, jadi skor ini tidak "
+               "sepenuhnya netral.")
 
     ts = test_summ()
     base = ts.loc[core.BASELINE_NAME]
@@ -540,9 +544,9 @@ def page_evaluasi_akhir():
                 "Median kata": "{:.0f}", "Median prob": "{:.3f}",
             }), hide_index=True, width="stretch")
             st.caption("Lowongan asli yang salah ditandai (salah alarm) umumnya sangat singkat (median 100 kata), "
-                       "87% tanpa profil perusahaan, dan hanya 20% punya logo — mirip pola lowongan palsu.")
+                       "82% tanpa profil perusahaan, dan hanya 27% punya logo — mirip pola lowongan palsu.")
         if daftar is not None:
-            st.markdown("**Daftar 30 kasus kesalahan di test set**")
+            st.markdown(f"**Daftar {len(daftar)} kasus kesalahan di test set**")
             jenis = st.radio("Filter kesalahan", ["Semua", "palsu lolos", "salah alarm"], horizontal=True)
             df_e = daftar if jenis == "Semua" else daftar[daftar["hasil"] == jenis]
             e_show = df_e[["job_id", "hasil", "title", "industry", "function", "has_company_logo", "kata", "p"]].rename(

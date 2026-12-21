@@ -58,7 +58,7 @@ SCENARIOS = {
         "judul": "S3 · Penanganan imbalance", "pic": "Ignatius Devon Andri Putra", "faktor": "Cara menangani kelas 4,8%",
         "hipotesis": "Oversampling sintetis menaikkan recall tanpa banyak false positive.",
         "baseline": "class_weight balanced (baseline)",
-        "varian": {"smote": "SMOTE", "adasyn": "ADASYN", "bsmote": "Borderline-SMOTE",
+        "varian": {"synonym": "Oversampling sinonim (WordNet)", "smote": "SMOTE", "adasyn": "ADASYN", "bsmote": "Borderline-SMOTE",
                    "none": "Tanpa penanganan", "under": "Random undersampling"},
     },
     "s4": {
@@ -212,7 +212,7 @@ DEMO_MODELS = {
     "s4_svm": ("S4 · Linear SVM terkalibrasi", dm.make_s4_svm),
     "s2_text": ("S2 · Teks saja", dm.make_s2_text),
     "s1_bow": ("S1 · Bag of Words", dm.make_s1_bow),
-    "s3_smote": ("S3 · SMOTE", dm.make_s3_smote),
+    "s3_synonym": ("S3 · Oversampling sinonim (WordNet)", dm.make_s3_synonym),
     "s0_baseline": ("Baseline v2 · Logistic Regression", dm.make_s0_baseline),
 }
 
