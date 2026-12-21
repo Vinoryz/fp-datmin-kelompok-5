@@ -1,25 +1,25 @@
 kasus,judul,p_final,kata,bobot
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,encouraged,0.04657578073965219
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,engineering,0.04377516968481248
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,000,0.042264020257163665
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,balance,0.03684201417961174
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,industry,0.03554830021052896
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,general,0.0347514197562362
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,aker,0.03091048773868572
-"Palsu, ditemukan",Mechanical Technician,0.9970126371744709,test,0.009402154702895573
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,software,-0.01821523392998079
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,encouraged,0.013370073122172603
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,email,0.006724213734107646
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,thank,0.006119872195018904
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,calls,0.006031244394893091
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,posting,0.005675085932874931
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,qualified,0.004371586524994886
-"Palsu, lolos",Software Design Engineer,0.0659411389858255,candidates,0.003407729835938403
-"Asli, salah alarm",Data Entry,0.9463238475576088,entry,0.061966848127362695
-"Asli, salah alarm",Data Entry,0.9463238475576088,data,0.05769096990191879
-"Asli, salah alarm",Data Entry,0.9463238475576088,time,0.04602384124944746
-"Asli, salah alarm",Data Entry,0.9463238475576088,wellness,0.043862833022297175
-"Asli, salah alarm",Data Entry,0.9463238475576088,send,0.039639806676436296
-"Asli, salah alarm",Data Entry,0.9463238475576088,employee,0.038713226676114876
-"Asli, salah alarm",Data Entry,0.9463238475576088,know,-0.024706524488912595
-"Asli, salah alarm",Data Entry,0.9463238475576088,yahoo,-0.015612366097398224
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,encouraged,0.04505045314085929
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,engineering,0.042296694980839836
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,000,0.04025746206118039
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,balance,0.035382220947356685
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,industry,0.03377157802595092
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,general,0.03321150762961137
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,aker,0.029149829361172417
+"Palsu, ditemukan",Mechanical Technician,0.9966994103151254,test,0.008876364386166822
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,troubleshooting,-0.0250358341303398
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,medical,-0.024499260383657462
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,working,-0.0209265675016929
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,interface,-0.019486626066498442
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,strong,-0.01835189561153483
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,interfaces,-0.017455476754059906
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,skills,0.017382154897978046
+"Palsu, lolos",Integration Engineer with HL7 & EMR.,0.06702400658641186,test,-0.016336542260147267
+"Asli, salah alarm",Data Entry,0.9462771058439342,entry,0.06471005504432938
+"Asli, salah alarm",Data Entry,0.9462771058439342,data,0.05541246138767956
+"Asli, salah alarm",Data Entry,0.9462771058439342,time,0.053105674325218837
+"Asli, salah alarm",Data Entry,0.9462771058439342,send,0.043994212000014604
+"Asli, salah alarm",Data Entry,0.9462771058439342,wellness,0.041924936346935074
+"Asli, salah alarm",Data Entry,0.9462771058439342,company,0.0327143963308623
+"Asli, salah alarm",Data Entry,0.9462771058439342,know,-0.02973374934801316
+"Asli, salah alarm",Data Entry,0.9462771058439342,yahoo,-0.019072732318590642
