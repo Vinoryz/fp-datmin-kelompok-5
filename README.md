@@ -2,6 +2,8 @@
 
 Final Project Data Mining, Kelompok 5. Proyek ini mendeteksi lowongan kerja palsu dari data teks dan tabular (dataset EMSCAD).
 
+Video demo aplikasi: https://youtu.be/N1rTTrT_pBE
+
 ## Anggota
 
 - Jasmine Putri Alesyah (5025231303)
@@ -91,6 +93,8 @@ uv run jupyter lab
 ## Menjalankan Streamlit
 
 Web: https://deteksi-lowongan-palsu-kel5.streamlit.app/
+
+Video demo aplikasi: https://youtu.be/N1rTTrT_pBE
 
 Untuk menjalankan di lokal:
 
